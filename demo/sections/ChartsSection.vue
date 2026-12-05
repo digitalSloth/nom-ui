@@ -120,8 +120,26 @@ const densityPoints = points.map((p, i) => ({ ...p, count: [40, 31, 23, 15, 7, 1
       />
     </Example>
 
+    <Example label="AreaChart, y domain, x ticks and end dot">
+      <AreaChart
+        fill
+        end-dot
+        :data="blocks"
+        index="day"
+        :series="[{ key: 'blocks', label: 'Blocks' }]"
+        :index-formatter="shortDay"
+        :y-domain="[Math.min(...blocks.map((r) => Number(r.blocks))), Math.max(...blocks.map((r) => Number(r.blocks)))]"
+        :y-ticks="3"
+        :x-ticks="4"
+      />
+    </Example>
+
     <Example label="BarChart">
       <BarChart :data="flowDays" index="day" :series="flowSeries" :index-formatter="flowIndex" />
+    </Example>
+
+    <Example label="BarChart, highlighted bar">
+      <BarChart :data="flowDays" index="day" :series="flowSeries" :index-formatter="flowIndex" :highlight="flowDays.length - 1" />
     </Example>
 
     <Example label="BarChart stacked">
@@ -152,6 +170,7 @@ const densityPoints = points.map((p, i) => ({ ...p, count: [40, 31, 23, 15, 7, 1
         :series="[{ key: 'net', label: 'Net flow' }]"
         :index-formatter="shortDay"
         :value-formatter="signedFormat"
+        :x-ticks="4"
       />
     </Example>
 

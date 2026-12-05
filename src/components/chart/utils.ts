@@ -65,10 +65,20 @@ export function formatValue(value: number): string {
   return formatNumber(value, { decimals: Number.isInteger(value) ? 0 : 2 })
 }
 
-/** Axis tick: compact from 10,000. */
+/** Axis tick: compact from 10,000; a fraction below 1 keeps at least 2 significant digits. */
 export function formatTick(value: number): string {
-  return formatNumber(value, {
-    compact: true,
-    decimals: Number.isInteger(value) ? 0 : 2,
-  })
+  const size = Math.abs(value)
+  const decimals = Number.isInteger(value)
+    ? 0
+    : size >= 1
+      ? 2
+      : Math.min(20, Math.max(2, Math.ceil(-Math.log10(size)) + 1))
+  return formatNumber(value, { compact: true, decimals })
+}
+
+/** `count` evenly spaced row indexes over `length` rows, first and last included; undefined leaves the ticks to d3. */
+export function evenTicks(length: number, count?: number): number[] | undefined {
+  if (count === undefined || length < 2) return undefined
+  const k = Math.min(Math.max(count, 2), length)
+  return Array.from({ length: k }, (_, j) => Math.round((j * (length - 1)) / (k - 1)))
 }
