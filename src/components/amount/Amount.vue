@@ -11,7 +11,12 @@ const props = withDefaults(defineProps<{
   decimals?: number
   /** Token ticker shown after the number (e.g. "ZNN"). */
   symbol?: string
-  /** Render insignificant trailing zeros muted so decimals stay aligned. */
+  /**
+   * Trailing fraction zeros: `pad` keeps their width but hides them so decimal
+   * points align, `hide` drops them (and a bare decimal point), `dim` mutes them.
+   */
+  trailingZeros?: "pad" | "hide" | "dim"
+  /** Older switch, used only when `trailingZeros` is unset: true dims the zeros, false prints them plainly. */
   dimTrailingZeros?: boolean
   /** Use compact notation (e.g. 12.4K, 3.1M) for values ≥ 10,000. */
   compact?: boolean
@@ -24,10 +29,14 @@ const props = withDefaults(defineProps<{
   class?: HTMLAttributes["class"]
 }>(), {
   decimals: 8,
-  dimTrailingZeros: true,
+  dimTrailingZeros: undefined,
   compact: false,
   locale: "en-US",
 })
+
+const mode = computed(() =>
+  props.trailingZeros ?? (props.dimTrailingZeros === undefined ? "pad" : props.dimTrailingZeros ? "dim" : "plain"),
+)
 
 const parts = computed(() => {
   const n = typeof props.value === "string" ? Number(props.value) : props.value
@@ -43,7 +52,7 @@ const parts = computed(() => {
     maximumFractionDigits: props.decimals,
   }).format(typeof props.value === "string" ? (props.value as Intl.StringNumericLiteral) : n)
 
-  if (!props.dimTrailingZeros || !formatted.includes(".")) {
+  if (mode.value === "plain" || !formatted.includes(".")) {
     return {significant: formatted, zeros: ""}
   }
 
@@ -65,8 +74,9 @@ const parts = computed(() => {
 <template>
   <span :class="cn('inline-flex flex-col', props.class)">
     <span class="font-mono tabular-nums">{{ sign === "-" ? "\u2212" : sign }}<span>{{ parts.significant }}</span><span
-      v-if="parts.zeros"
-      class="text-muted-foreground/60"
+      v-if="parts.zeros && mode !== 'hide'"
+      :class="mode === 'dim' ? 'text-muted-foreground/60' : 'invisible'"
+      :aria-hidden="mode === 'pad' ? 'true' : undefined"
     >{{ parts.zeros }}</span><span
       v-if="symbol || $slots.symbol"
       class="ml-1 text-muted-foreground"

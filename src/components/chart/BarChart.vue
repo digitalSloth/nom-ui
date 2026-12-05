@@ -14,7 +14,7 @@ import { cn } from "nom-ui/lib/utils"
 import { EmptyState } from "../empty-state"
 import ChartLegend from "./ChartLegend.vue"
 import type { ChartRow, ChartSeries } from "./index"
-import { chartColor, foldSeries, formatTick, formatValue, tooltipHtml } from "./utils"
+import { chartColor, evenTicks, foldSeries, formatTick, formatValue, tooltipHtml } from "./utils"
 
 const props = withDefaults(
   defineProps<{
@@ -24,7 +24,15 @@ const props = withDefaults(
     stacked?: boolean
     signed?: boolean
     indexFormatter?: (value: string) => string
+    /** The tooltip title for a bar's index value; defaults to `indexFormatter`. */
+    titleFormatter?: (value: string) => string
     valueFormatter?: (value: number) => string
+    /** Ticks on the y axis. */
+    yTicks?: number
+    /** Row index of one bar kept at full opacity while the others dim to 0.7, until a bar is hovered. */
+    highlight?: number
+    /** Number of evenly spaced x ticks, always including the first and last row. */
+    xTicks?: number
     class?: HTMLAttributes["class"]
   }>(),
   {
@@ -32,6 +40,7 @@ const props = withDefaults(
     signed: false,
     indexFormatter: (value: string) => value,
     valueFormatter: formatValue,
+    yTicks: 4,
   },
 )
 
@@ -79,17 +88,23 @@ const noCircles = () => []
 const barStyle = computed(() => {
   const row =
     hovered.value === null ? undefined : toRaw(view.value.data[hovered.value])
-  return (d: ChartRow) =>
-    row === undefined || toRaw(d) === row ? {} : { opacity: 0.55 }
+  const emphasised =
+    props.highlight === undefined ? undefined : toRaw(view.value.data[props.highlight])
+  return (d: ChartRow) => {
+    if (row !== undefined) return toRaw(d) === row ? {} : { opacity: 0.55 }
+    if (emphasised === undefined) return {}
+    return toRaw(d) === emphasised ? {} : { opacity: 0.7 }
+  }
 })
 
+const xTickValues = computed(() => evenTicks(props.data.length, props.xTicks))
 const xTick = (i: number) =>
   Number.isInteger(i) && props.data[i]
     ? props.indexFormatter(String(props.data[i][props.index]))
     : ""
 const template = (d: ChartRow) =>
   tooltipHtml(
-    props.indexFormatter(String(d[props.index])),
+    (props.titleFormatter ?? props.indexFormatter)(String(d[props.index])),
     view.value.series.map((s, i) => ({
       label: s.label,
       value: props.valueFormatter(Number(d[s.key])),
@@ -138,9 +153,10 @@ const template = (d: ChartRow) =>
         type="x"
         :grid-line="false"
         :num-ticks="Math.min(data.length, 6)"
+        :tick-values="xTickValues"
         :tick-format="xTick"
       />
-      <VisAxis type="y" :num-ticks="4" :tick-format="formatTick" />
+      <VisAxis type="y" :num-ticks="yTicks" :tick-format="formatTick" />
       <VisCrosshair
         :x="x"
         v-bind="crosshairY"

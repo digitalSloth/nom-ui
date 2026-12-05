@@ -116,7 +116,7 @@ Keep transaction language consistent across apps — use the components, don't i
 
 | Component | Values | Notes |
 |---|---|---|
-| `TxStatus` | `pending` · `confirming` · `success` · `failed` | Spinner on in-flight states; one soft-chip family |
+| `TxStatus` | `pending` · `confirming` · `success` · `failed` | Spinner on in-flight states; `:spin="false"` shows a clock for a state that waits on someone; one soft-chip family |
 | `TxDirection` | `in` · `out` | `in` = green/received, `out` = neutral (sending isn't an error) |
 | `Badge` | `default` `secondary` `outline` `destructive` `success` `warning` `pending` | Generic chips; status variants are soft tints |
 
@@ -169,15 +169,15 @@ there's a primitive.**
 Key props (full set in source):
 
 - `Address` — `address`, `start=6`, `end=4`, `truncate=true`, `copy=true`, `tooltip=true`, `href`, `to` + `linkAs` (router link), `target`
-- `Amount` — `value` (string for big numbers), `decimals=8`, `symbol`, `fiat`, `compact`, `locale`, `dimTrailingZeros=true`
+- `Amount` — `value` (string for big numbers), `decimals=8`, `symbol`, `fiat`, `compact`, `locale`, `trailingZeros="pad"` (`pad` hides trailing fraction zeros but keeps decimal points aligned, `hide` drops them, `dim` mutes them; the older `dimTrailingZeros` still works when `trailingZeros` is unset: true dims, false prints plainly)
   - `formatNumber(value, { decimals, compact, locale })` is also exported as a standalone helper
 - `TokenIcon` — `symbol`, `src`; size via `class` (default `size-10`). Ships **built-in
   logos for `ZNN` and `QSR`** (used automatically by symbol; an explicit `src` overrides).
   The marks are also exported directly as `ZnnLogo` / `QsrLogo`.
 - `Table` — `density="default" | "compact"`
 - `Tabs` — `variant="default" | "underline"` (set on `TabsList` **and** each `TabsTrigger`)
-- `AreaChart` — `data`, `index`, `series` (`{ key, label, color? }`), `stacked=false`, `fill=false` (only for counts from zero), `indexFormatter`, `valueFormatter`
-- `BarChart` — `data`, `index`, `series` (`{ key, label, color? }`), `stacked=false`, `signed=false`, `indexFormatter`, `valueFormatter`
+- `AreaChart` — `data`, `index`, `series` (`{ key, label, color? }`), `stacked=false`, `fill=false` (only for counts from zero), `indexFormatter`, `valueFormatter`, `yDomain` (`[min, max]`, fill runs to min), `yTicks=4`, `xTicks` (evenly spaced, first and last included), `endDot=false`
+- `BarChart` — `data`, `index`, `series` (`{ key, label, color? }`), `stacked=false`, `signed=false`, `indexFormatter`, `titleFormatter` (tooltip title, defaults to `indexFormatter`), `valueFormatter`, `yTicks=4`, `xTicks` (evenly spaced, first and last included), `highlight` (row index kept at full opacity, others 0.7)
 - `DonutChart` — `data` (`{ label, value, color? }`), `total`, `unit`, `valueFormatter`
 - `WorldMap` — `points` (`latitude`, `longitude`, `label`, optional `count`)
 - `Sparkline` — `values`, `color=chart-1`; size via `class` (default 96×28)

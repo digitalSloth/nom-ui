@@ -81,6 +81,26 @@ const sampleHex = '0x' + 'a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a
       </div>
     </Example>
 
+    <Example label="Amount — trailing zeros: pad (default), hide, dim">
+      <div class="flex flex-col items-end gap-1">
+        <Amount value="5000000" symbol="QSR" />
+        <Amount value="696969.5" symbol="QSR" />
+        <Amount value="0.00021" symbol="QSR" />
+      </div>
+      <div class="flex flex-col items-end gap-1">
+        <Amount value="5000000" symbol="QSR" trailing-zeros="hide" />
+        <Amount value="696969.5" symbol="ZNN" trailing-zeros="hide" />
+      </div>
+      <div class="flex flex-col items-end gap-1">
+        <Amount value="5000000" symbol="QSR" trailing-zeros="dim" />
+        <Amount value="696969.5" symbol="QSR" trailing-zeros="dim" />
+      </div>
+      <div class="flex flex-col items-end gap-1">
+        <Amount value="1.5" symbol="QSR" dim-trailing-zeros />
+        <Amount value="1.5" symbol="QSR" :dim-trailing-zeros="false" />
+      </div>
+    </Example>
+
     <Example label="Amount — signed, exact, symbol slot">
       <div class="flex flex-col gap-3">
         <Amount value="1" sign="+" symbol="ZNN" />
